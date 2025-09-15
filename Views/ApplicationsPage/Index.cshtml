@@ -1,0 +1,88 @@
+﻿@model IEnumerable<CareerMate.Models.Application>
+
+@{
+    ViewData["Title"] = "My Applications";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-primary">My Applications</h2>
+
+    @* رسالة من TempData لو في عملية تمت *@
+    @if (TempData["AppsMessage"] is string msg && !string.IsNullOrWhiteSpace(msg))
+    {
+        <div class="alert alert-success">@msg</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            You haven't applied to any jobs yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:60px;">#</th>
+                        <th>Job Title</th>
+                        <th>Company</th>
+                        <th>Status</th>
+                        <th>Applied At</th>
+                        <th>CV</th>
+                        <th style="width:120px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var app in Model)
+                    {
+                        // خريطة ألوان للـ badge حسب الحالة
+                        var badgeClass = app.Status switch
+                        {
+                            CareerMate.Models.ApplicationStatus.Applied => "bg-primary",
+                            CareerMate.Models.ApplicationStatus.HR => "bg-info",
+                            CareerMate.Models.ApplicationStatus.Offer => "bg-success",
+                            CareerMate.Models.ApplicationStatus.Rejected => "bg-danger",
+                            CareerMate.Models.ApplicationStatus.Tech => "bg-secondary",
+                            _ => "bg-secondary"
+                        };
+
+                        <tr>
+                            <td>@app.Id</td>
+                            <td>@app.JobPost?.Title</td>
+                            <td>@app.JobPost?.Company?.Name</td>
+                            <td>
+                                <span class="badge @badgeClass">@app.Status</span>
+                            </td>
+                            <td>@app.AppliedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(app.CvUrl))
+                                {
+                                    <a href="@app.CvUrl" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                        View CV
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No CV</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-action="Delete" asp-route-id="@app.Id" method="post"
+                                      onsubmit="return confirm('Are you sure you want to delete this application?');"
+                                      class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

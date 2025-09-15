@@ -1,0 +1,56 @@
+﻿@model CareerMate.Models.DTOs.CompanyUpsertDto
+@{
+    ViewData["Title"] = "Edit Company";
+    Layout = "_Layout";
+    var companyId = (int)ViewBag.CompanyId;
+}
+
+<div class="container mt-4" style="max-width: 900px;">
+    <h2 class="mb-3">Edit Company</h2>
+
+    <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+    <form method="post" action="/companies/@companyId/edit" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Website" class="form-label"></label>
+                <input asp-for="Website" class="form-control" />
+                <span asp-validation-for="Website" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Industry" class="form-label"></label>
+                <input asp-for="Industry" class="form-control" />
+                <span asp-validation-for="Industry" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3 mt-3">
+            <label asp-for="Location" class="form-label"></label>
+            <input asp-for="Location" class="form-control" />
+            <span asp-validation-for="Location" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" rows="5" class="form-control"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex">
+            <a href="/companies" class="btn btn-outline-secondary me-2">Back</a>
+            <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

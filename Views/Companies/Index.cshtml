@@ -1,0 +1,86 @@
+﻿@model IEnumerable<CareerMate.Models.Company>
+@{
+    ViewData["Title"] = "Companies";
+    Layout = "_Layout";
+    var currentUserId = ViewBag.CurrentUserId as string;
+}
+
+<div class="container mt-4">
+    <div class="d-flex align-items-center mb-3">
+        <h2 class="mb-0">Companies</h2>
+        <div class="ms-auto">
+            @if (User.Identity?.IsAuthenticated ?? false)
+            {
+                <a class="btn btn-primary" href="/companies/create">New Company</a>
+            }
+        </div>
+    </div>
+
+    @if (TempData["CompaniesMessage"] is string msg && !string.IsNullOrWhiteSpace(msg))
+    {
+        <div class="alert alert-success">@msg</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">No companies yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:60px;">#</th>
+                        <th>Name</th>
+                        <th>Industry</th>
+                        <th>Location</th>
+                        <th>Website</th>
+                        <th>Owner</th>
+                        <th style="width:160px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td>@c.Id</td>
+                            <td>@c.Name</td>
+                            <td>@(string.IsNullOrWhiteSpace(c.Industry) ? "-" : c.Industry)</td>
+                            <td>@(string.IsNullOrWhiteSpace(c.Location) ? "-" : c.Location)</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(c.Website))
+                                {
+                                    <a href="@c.Website" target="_blank" class="text-decoration-none">@c.Website</a>
+                                }
+                                else
+                                {
+
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>@(c.Owner?.FullName ?? c.Owner?.Email ?? "-")</td>
+                            <td>
+                                @if (currentUserId == c.OwnerId)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary me-1" href="/companies/@c.Id/edit">Edit</a>
+
+                                    <form action="/companies/@c.Id/delete" method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Delete this company?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

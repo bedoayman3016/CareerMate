@@ -1,0 +1,59 @@
+﻿@model IEnumerable<CareerMate.Models.JobPost>
+@{
+    ViewData["Title"] = "Jobs";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="d-flex align-items-center mb-3">
+        <h2 class="mb-0">Jobs</h2>
+        <div class="ms-auto">
+            @if (User.Identity?.IsAuthenticated ?? false)
+            {
+                <a class="btn btn-primary" asp-action="Create">Post a Job</a>
+            }
+        </div>
+    </div>
+
+    @if (TempData["JobsMessage"] is string msg && !string.IsNullOrWhiteSpace(msg))
+    {
+        <div class="alert alert-success">@msg</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">No jobs yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 60px;">#</th>
+                        <th>Title</th>
+                        <th>Company</th>
+                        <th>Type</th>
+                        <th>Mode</th>
+                        <th>Location</th>
+                        <th>Posted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var j in Model)
+                    {
+                        <tr>
+                            <td>@j.Id</td>
+                            <td>@j.Title</td>
+                            <td>@j.Company?.Name</td>
+                            <td>@j.EmploymentType</td>
+                            <td>@j.WorkMode</td>
+                            <td>@(string.IsNullOrWhiteSpace(j.Location) ? "-" : j.Location)</td>
+                            <td>@j.PostedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
